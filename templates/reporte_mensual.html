@@ -1,0 +1,128 @@
+<!-- ============================================ -->
+<!-- templates/reporte_mensual.html -->
+<!-- Reporte Mensual de Incapacidades - CU-14 -->
+<!-- ============================================ -->
+{% extends "base.html" %} {% block title %}Reporte Mensual{% endblock %} {%
+block content %}
+<h1>Reporte Mensual de Incapacidades</h1>
+<p>
+  <strong>Período:</strong>
+  {{ ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto',
+  'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][mes|int - 1] }} {{ anio }}
+</p>
+
+<!-- Estadísticas Principales -->
+<div class="dashboard-cards">
+  <div class="card info">
+    <h3>Total Incapacidades</h3>
+    <p class="card-number">{{ total }}</p>
+  </div>
+  <div class="card warning">
+    <h3>Días Totales</h3>
+    <p class="card-number">{{ dias_totales }}</p>
+  </div>
+  <div class="card success">
+    <h3>Colaboradores Afectados</h3>
+    <p class="card-number">{{ colaboradores_unicos }}</p>
+  </div>
+  <div class="card">
+    <h3>Promedio Días/Incapacidad</h3>
+    <p class="card-number">{{ "%.1f"|format(promedio) }}</p>
+  </div>
+</div>
+
+<!-- Distribuciones -->
+<div class="stats-container">
+  <div class="stats-section">
+    <h3>Distribución por Tipo</h3>
+    {% if por_tipo %}
+    <ul>
+      {% for tipo, cantidad in por_tipo.items() %}
+      <li>
+        <strong>{{ tipo }}:</strong> {{ cantidad }} ({{ "%.1f"|format((cantidad
+        / total) * 100) }}%)
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No hay datos disponibles</p>
+    {% endif %}
+  </div>
+
+  <div class="stats-section">
+    <h3>Distribución por Estado</h3>
+    {% if por_estado %}
+    <ul>
+      {% for estado, cantidad in por_estado.items() %}
+      <li>
+        <span class="badge badge-{{ estado|lower|replace(' ', '-') }}"
+          >{{ estado }}</span
+        >: {{ cantidad }} ({{ "%.1f"|format((cantidad / total) * 100) }}%)
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No hay datos disponibles</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Tabla Detallada -->
+<h2>Detalle de Incapacidades del Mes</h2>
+{% if incapacidades %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>N° Seguimiento</th>
+      <th>Colaborador</th>
+      <th>Documento</th>
+      <th>Tipo</th>
+      <th>Fecha Inicio</th>
+      <th>Fecha Fin</th>
+      <th>Días</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for inc in incapacidades %}
+    <tr>
+      <td>{{ inc.numero_seguimiento }}</td>
+      <td>{{ inc.colaborador.nombre_completo }}</td>
+      <td>{{ inc.colaborador.documento }}</td>
+      <td>{{ inc.tipo }}</td>
+      <td>{{ inc.fecha_inicio.strftime('%d/%m/%Y') }}</td>
+      <td>{{ inc.fecha_fin.strftime('%d/%m/%Y') }}</td>
+      <td>{{ inc.dias_totales }}</td>
+      <td>
+        <span class="badge badge-{{ inc.estado|lower|replace(' ', '-') }}"
+          >{{ inc.estado }}</span
+        >
+      </td>
+      <td>
+        <a
+          href="{{ url_for('incapacidad_detalle', id=inc.id) }}"
+          class="btn btn-sm btn-primary"
+          >Ver</a
+        >
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-center" style="margin-top: 20px; color: #666">
+  No hay incapacidades registradas en este período
+</p>
+{% endif %}
+
+<!-- Botones de Acción -->
+<div class="form-actions">
+  <a href="{{ url_for('reportes') }}" class="btn btn-secondary"
+    >Volver a Reportes</a
+  >
+  <a href="{{ url_for('exportar_excel') }}" class="btn btn-success"
+    >Exportar a Excel</a
+  >
+</div>
+{% endblock %}

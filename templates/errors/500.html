@@ -1,0 +1,19 @@
+{% extends "base.html" %} {% block title %}Error del Servidor - SIGI{% endblock
+%} {% block content %}
+<div class="detalle-container" style="text-align: center; padding: 60px 20px">
+  <h1 style="font-size: 72px; color: #e74c3c; margin-bottom: 20px">500</h1>
+  <h2 style="color: #555; margin-bottom: 15px">Error Interno del Servidor</h2>
+  <p style="color: #777; margin-bottom: 30px">
+    Ha ocurrido un error inesperado. Nuestro equipo ha sido notificado y está
+    trabajando en una solución.
+  </p>
+  <div class="form-actions" style="justify-content: center">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary"
+      >Ir al Dashboard</a
+    >
+    <a href="javascript:location.reload()" class="btn btn-secondary"
+      >Recargar Página</a
+    >
+  </div>
+</div>
+{% endblock %}

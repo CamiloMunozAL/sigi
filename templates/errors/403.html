@@ -1,0 +1,19 @@
+{% extends "base.html" %} {% block title %}Acceso Prohibido - SIGI{% endblock %}
+{% block content %}
+<div class="detalle-container" style="text-align: center; padding: 60px 20px">
+  <h1 style="font-size: 72px; color: #f39c12; margin-bottom: 20px">403</h1>
+  <h2 style="color: #555; margin-bottom: 15px">Acceso Prohibido</h2>
+  <p style="color: #777; margin-bottom: 30px">
+    No tiene permisos para acceder a este recurso. Contacte al administrador si
+    cree que esto es un error.
+  </p>
+  <div class="form-actions" style="justify-content: center">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary"
+      >Ir al Dashboard</a
+    >
+    <a href="javascript:history.back()" class="btn btn-secondary"
+      >Volver Atrás</a
+    >
+  </div>
+</div>
+{% endblock %}

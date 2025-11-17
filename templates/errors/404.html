@@ -1,0 +1,18 @@
+{% extends "base.html" %} {% block title %}Página No Encontrada - SIGI{%
+endblock %} {% block content %}
+<div class="detalle-container" style="text-align: center; padding: 60px 20px">
+  <h1 style="font-size: 72px; color: #e74c3c; margin-bottom: 20px">404</h1>
+  <h2 style="color: #555; margin-bottom: 15px">Página No Encontrada</h2>
+  <p style="color: #777; margin-bottom: 30px">
+    Lo sentimos, la página que está buscando no existe o ha sido movida.
+  </p>
+  <div class="form-actions" style="justify-content: center">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary"
+      >Ir al Dashboard</a
+    >
+    <a href="javascript:history.back()" class="btn btn-secondary"
+      >Volver Atrás</a
+    >
+  </div>
+</div>
+{% endblock %}

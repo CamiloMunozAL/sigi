@@ -1,46 +1,77 @@
 <!-- ============================================ -->
 <!-- templates/usuario_form.html -->
+<!-- CU-03: Registrar Usuario / CU-05: Editar Usuario -->
 <!-- ============================================ -->
-{% extends "base.html" %}
-{% block title %}{{ titulo }}{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}{{ titulo }}{% endblock %} {% block
+content %}
 <h1>{{ titulo }}</h1>
 
-<form method="POST">
+<div class="detalle-container">
+  <form method="POST" novalidate>
     {{ form.hidden_tag() }}
-    
+
     <div class="form-row">
-        <div class="form-group">
-            <label>Nombre</label>
-            {{ form.nombre(class="form-control") }}
-        </div>
-        
-        <div class="form-group">
-            <label>Apellido</label>
-            {{ form.apellido(class="form-control") }}
-        </div>
+      <div class="form-group">
+        <label>Nombre *</label>
+        {{ form.nombre(class="form-control", placeholder="Ej: Juan") }} {% if
+        form.nombre.errors %} {% for error in form.nombre.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Apellido *</label>
+        {{ form.apellido(class="form-control", placeholder="Ej: Pérez") }} {% if
+        form.apellido.errors %} {% for error in form.apellido.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
     </div>
-    
+
     <div class="form-row">
-        <div class="form-group">
-            <label>Documento</label>
-            {{ form.documento(class="form-control", readonly=usuario is defined) }}
-        </div>
-        
-        <div class="form-group">
-            <label>Email</label>
-            {{ form.email(class="form-control") }}
-        </div>
+      <div class="form-group">
+        <label>Documento *</label>
+        {{ form.documento(class="form-control", placeholder="Ej: 1234567890",
+        readonly=usuario is defined) }} {% if usuario %}
+        <small>El documento no se puede modificar</small>
+        {% endif %} {% if form.documento.errors %} {% for error in
+        form.documento.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        {{ form.email(class="form-control", type="email", placeholder="Ej:
+        usuario@empresa.com") }} {% if form.email.errors %} {% for error in
+        form.email.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
     </div>
-    
+
     <div class="form-group">
-        <label>Rol</label>
-        {{ form.rol(class="form-control") }}
+      <label>Rol *</label>
+      {{ form.rol(class="form-control") }}
+      <small>Define los permisos del usuario en el sistema</small>
+      {% if form.rol.errors %} {% for error in form.rol.errors %}
+      <div class="error">{{ error }}</div>
+      {% endfor %} {% endif %}
     </div>
-    
+
+    {% if not usuario %}
+    <div class="alert alert-info">
+      <strong>Nota:</strong> La contraseña inicial será <code>temp123</code>. El
+      usuario deberá cambiarla en su primer acceso.
+    </div>
+    {% endif %}
+
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        {% if usuario %}Actualizar{% else %}Crear{% endif %} Usuario
+      </button>
+      <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Cancelar</a>
     </div>
-</form>
+  </form>
+</div>
 {% endblock %}

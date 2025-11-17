@@ -1,40 +1,77 @@
 <!-- ============================================ -->
 <!-- templates/registrar_incapacidad.html -->
+<!-- CU-07: Registrar Incapacidad -->
 <!-- ============================================ -->
-{% extends "base.html" %}
-{% block title %}Registrar Incapacidad{% endblock %}
+{% extends "base.html" %} {% block title %}Registrar Incapacidad{% endblock %}
 {% block content %}
 <h1>Registrar Nueva Incapacidad</h1>
 
-<form method="POST" enctype="multipart/form-data">
+<div class="detalle-container">
+  <form method="POST" enctype="multipart/form-data" novalidate>
     {{ form.hidden_tag() }}
-    
+
     <div class="form-group">
-        <label>Tipo de Incapacidad</label>
-        {{ form.tipo(class="form-control") }}
+      <label>Tipo de Incapacidad *</label>
+      {{ form.tipo(class="form-control") }}
+      <small>Seleccione el tipo de incapacidad que desea registrar</small>
+      {% if form.tipo.errors %} {% for error in form.tipo.errors %}
+      <div class="error">{{ error }}</div>
+      {% endfor %} {% endif %}
     </div>
-    
+
     <div class="form-row">
-        <div class="form-group">
-            <label>Fecha de Inicio</label>
-            {{ form.fecha_inicio(class="form-control", type="date") }}
-        </div>
-        
-        <div class="form-group">
-            <label>Fecha de Fin</label>
-            {{ form.fecha_fin(class="form-control", type="date") }}
-        </div>
+      <div class="form-group">
+        <label>Fecha de Inicio *</label>
+        {{ form.fecha_inicio(class="form-control", type="date",
+        id="fecha_inicio") }} {% if form.fecha_inicio.errors %} {% for error in
+        form.fecha_inicio.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de Fin *</label>
+        {{ form.fecha_fin(class="form-control", type="date", id="fecha_fin") }}
+        <small><span id="dias-calculados"></span></small>
+        {% if form.fecha_fin.errors %} {% for error in form.fecha_fin.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
     </div>
-    
+
     <div class="form-group">
-        <label>Documentos de Soporte (PDF, JPG, PNG - Máx 5MB)</label>
-        {{ form.documentos(class="form-control", multiple=True) }}
-        <small>Puede seleccionar múltiples archivos</small>
+      <label>Documentos de Soporte *</label>
+      {{ form.documentos(class="form-control", multiple=True,
+      accept=".pdf,.jpg,.jpeg,.png") }}
+      <small>
+        Puede seleccionar múltiples archivos. Formatos permitidos: PDF, JPG,
+        PNG. Tamaño máximo por archivo: 5MB.
+        <strong>Al menos 1 documento es obligatorio.</strong>
+      </small>
+      {% if form.documentos.errors %} {% for error in form.documentos.errors %}
+      <div class="error">{{ error }}</div>
+      {% endfor %} {% endif %}
     </div>
-    
+
+    <div class="alert alert-info">
+      <strong>Importante:</strong>
+      <ul style="margin: 10px 0 0 20px">
+        <li>
+          Verifique que las fechas no se superpongan con otras incapacidades
+        </li>
+        <li>Asegúrese de adjuntar documentos legibles y completos</li>
+        <li>La incapacidad quedará en estado "Pendiente" hasta su revisión</li>
+      </ul>
+    </div>
+
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Registrar Incapacidad</button>
-        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        Registrar Incapacidad
+      </button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"
+        >Cancelar</a
+      >
     </div>
-</form>
+  </form>
+</div>
 {% endblock %}

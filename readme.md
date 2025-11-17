@@ -1,6 +1,6 @@
-# Sistema de Gestión de Incapacidades (SIGI)
+# 🏥 SIGI - Sistema de Gestión de Incapacidades
 
-Sistema web para la gestión y seguimiento de incapacidades médicas y licencias de colaboradores.
+Sistema web completo para digitalizar y optimizar el proceso de registro, seguimiento y gestión de incapacidades médicas y licencias de colaboradores.
 
 ## 📋 Requisitos Previos
 
@@ -25,7 +25,7 @@ Crea un archivo llamado `requirements.txt` con el siguiente contenido:
 Flask==2.3.0
 Flask-SQLAlchemy==3.0.5
 Flask-Login==0.6.2
-Flask-WTF==1.1.1
+Flask-WTF==1.2.1
 WTForms==3.0.1
 Werkzeug==2.3.0
 python-dateutil==2.8.2
@@ -76,11 +76,11 @@ Abre tu navegador y ve a: `http://localhost:5000`
 
 El sistema incluye 3 usuarios por defecto:
 
-| Rol | Documento | Contraseña | Descripción |
-|-----|-----------|------------|-------------|
-| **Administrador** | admin | admin123 | Gestión completa del sistema |
-| **Gestión Humana** | 1234567890 | temp123 | Gestión de incapacidades |
-| **Colaborador** | 9876543210 | temp123 | Registro de incapacidades |
+| Rol                | Documento  | Contraseña | Descripción                  |
+| ------------------ | ---------- | ---------- | ---------------------------- |
+| **Administrador**  | admin      | admin123   | Gestión completa del sistema |
+| **Gestión Humana** | 1234567890 | temp123    | Gestión de incapacidades     |
+| **Colaborador**    | 9876543210 | temp123    | Registro de incapacidades    |
 
 ## 📁 Estructura del Proyecto
 
@@ -117,6 +117,7 @@ sigi/
 ## 🎯 Funcionalidades Principales
 
 ### Para Colaboradores
+
 - ✅ Registrar nuevas incapacidades
 - ✅ Adjuntar documentos de soporte (PDF, JPG, PNG)
 - ✅ Consultar historial de incapacidades propias
@@ -124,6 +125,7 @@ sigi/
 - ✅ Descargar documentos adjuntos
 
 ### Para Gestión Humana
+
 - ✅ Visualizar todas las incapacidades del sistema
 - ✅ Actualizar estado de incapacidades (Pendiente, En Revisión, Aceptada, Rechazada, Pagada)
 - ✅ Filtrar y buscar incapacidades por múltiples criterios
@@ -132,6 +134,7 @@ sigi/
 - ✅ Ver historial de cambios de cada incapacidad
 
 ### Para Administradores
+
 - ✅ Gestionar usuarios del sistema (crear, editar, activar/desactivar)
 - ✅ Asignar roles (Colaborador, Gestión Humana, Administrador)
 - ✅ Ver estadísticas generales del sistema
@@ -142,16 +145,19 @@ sigi/
 El sistema implementa los 22 casos de uso documentados:
 
 ### Módulo Autenticación (CU-01 a CU-02)
+
 - CU-01: Iniciar Sesión
 - CU-02: Cerrar Sesión
 
 ### Módulo Usuarios (CU-03 a CU-06)
+
 - CU-03: Registrar Usuario
 - CU-04: Listar Usuarios
 - CU-05: Editar Usuario
 - CU-06: Desactivar/Activar Usuario
 
 ### Módulo Incapacidades (CU-07 a CU-11)
+
 - CU-07: Registrar Incapacidad
 - CU-08: Consultar Mis Incapacidades
 - CU-09: Listar Todas las Incapacidades
@@ -159,18 +165,22 @@ El sistema implementa los 22 casos de uso documentados:
 - CU-11: Ver Detalles de Incapacidad
 
 ### Módulo Documentos (CU-12 a CU-13)
+
 - CU-12: Adjuntar Documentos
 - CU-13: Descargar Documentos
 
 ### Módulo Reportes (CU-14 a CU-18)
+
 - CU-14: Generar Reporte Mensual
 - CU-18: Exportar Reportes a Excel
 
 ### Módulo Búsquedas (CU-19 a CU-20)
+
 - CU-19: Buscar por Colaborador
 - CU-20: Filtrar por Rango de Fechas
 
 ### Módulo Dashboard (CU-22)
+
 - CU-22: Ver Dashboard Principal
 
 ## 🔒 Seguridad
@@ -195,6 +205,7 @@ El sistema implementa los 22 casos de uso documentados:
 ## 📝 Validaciones Implementadas
 
 ### Formulario de Incapacidad
+
 - Campos obligatorios no vacíos
 - Fecha fin >= Fecha inicio
 - Sin superposición de fechas con otras incapacidades del mismo colaborador
@@ -202,12 +213,14 @@ El sistema implementa los 22 casos de uso documentados:
 - Tamaño máximo por archivo: 5MB
 
 ### Formulario de Usuario
+
 - Email con formato válido
 - Documento único (sin duplicados)
 - Email único (sin duplicados)
 - Campos obligatorios completos
 
 ### Cambio de Estado
+
 - Observaciones obligatorias al rechazar
 - Confirmación antes de cambiar estado
 - Registro en historial de cambios
@@ -215,6 +228,7 @@ El sistema implementa los 22 casos de uso documentados:
 ## 🐛 Solución de Problemas Comunes
 
 ### Error: "No module named 'flask'"
+
 ```bash
 # Asegúrate de tener el entorno virtual activado
 venv\Scripts\activate  # Windows
@@ -225,6 +239,7 @@ pip install -r requirements.txt
 ```
 
 ### Error: "Permission denied" en uploads
+
 ```bash
 # Windows
 icacls static\uploads /grant Everyone:F
@@ -234,6 +249,7 @@ chmod 777 static/uploads
 ```
 
 ### La base de datos no se crea
+
 ```bash
 # Elimina sigi.db si existe y vuelve a ejecutar
 rm sigi.db  # Linux/Mac
@@ -242,12 +258,7 @@ del sigi.db  # Windows
 python app.py
 ```
 
-## 📞 Soporte
 
-Para reportar problemas o sugerencias, contacta al equipo de desarrollo:
-- Camilo Eduardo Muñoz
-- Santiago Girón
-- Juan David Gañán
 
 ## 📄 Licencia
 

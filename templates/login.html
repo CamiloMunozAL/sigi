@@ -1,0 +1,44 @@
+{% extends "base.html" %} {% block title %}Iniciar Sesión - SIGI{% endblock %}
+{% block content %}
+<div class="login-container">
+  <div class="login-box">
+    <h1>SIGI</h1>
+    <h2>Sistema de Gestión de Incapacidades</h2>
+
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        <label for="documento">Documento</label>
+        {{ form.documento(class="form-control", placeholder="Ingrese su
+        documento", autocomplete="username") }} {% if form.documento.errors %}
+        {% for error in form.documento.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        {{ form.password(class="form-control", placeholder="Ingrese su
+        contraseña", autocomplete="current-password") }} {% if
+        form.password.errors %} {% for error in form.password.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        Iniciar Sesión
+      </button>
+    </form>
+
+    <div class="login-info">
+      <h4>Usuarios de Prueba:</h4>
+      <ul>
+        <li><strong>Administrador:</strong> admin / admin123</li>
+        <li><strong>Gestión Humana:</strong> 1234567890 / temp123</li>
+        <li><strong>Colaborador:</strong> 9876543210 / temp123</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,10 +1,12 @@
 import os
 from datetime import datetime, timedelta
-from flask import Flask, render_template, redirect, url_for, flash, request, send_file
+from functools import wraps
+from flask import Flask, render_template, redirect, url_for, flash, request, send_file, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_, and_, func
 from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 import io
@@ -31,12 +33,88 @@ def load_user(user_id):
     return Usuario.query.get(int(user_id))
 
 
+# ==================== DECORADORES DE PERMISOS ====================
+
+def rol_requerido(*roles):
+    """Decorador para requerir roles específicos"""
+    def decorador(f):
+        @wraps(f)
+        def funcion_decorada(*args, **kwargs):
+            if not current_user.is_authenticated:
+                flash('Debe iniciar sesión para acceder', 'error')
+                return redirect(url_for('login'))
+            
+            if current_user.rol not in roles:
+                flash('No tiene permisos para acceder a esta sección', 'error')
+                return redirect(url_for('dashboard'))
+            
+            return f(*args, **kwargs)
+        return funcion_decorada
+    return decorador
+
+
+def administrador_requerido(f):
+    """Decorador específico para administrador"""
+    @wraps(f)
+    def funcion_decorada(*args, **kwargs):
+        if not current_user.is_authenticated:
+            flash('Debe iniciar sesión para acceder', 'error')
+            return redirect(url_for('login'))
+        
+        if current_user.rol != 'Administrador':
+            flash('Solo los administradores pueden acceder a esta sección', 'error')
+            return redirect(url_for('dashboard'))
+        
+        return f(*args, **kwargs)
+    return funcion_decorada
+
+
+def gestion_humana_requerido(f):
+    """Decorador específico para gestión humana"""
+    @wraps(f)
+    def funcion_decorada(*args, **kwargs):
+        if not current_user.is_authenticated:
+            flash('Debe iniciar sesión para acceder', 'error')
+            return redirect(url_for('login'))
+        
+        if current_user.rol != 'Gestión Humana':
+            flash('Solo Gestión Humana puede acceder a esta sección', 'error')
+            return redirect(url_for('dashboard'))
+        
+        return f(*args, **kwargs)
+    return funcion_decorada
+
+
+def colaborador_requerido(f):
+    """Decorador específico para colaborador"""
+    @wraps(f)
+    def funcion_decorada(*args, **kwargs):
+        if not current_user.is_authenticated:
+            flash('Debe iniciar sesión para acceder', 'error')
+            return redirect(url_for('login'))
+        
+        if current_user.rol != 'Colaborador':
+            flash('Solo los colaboradores pueden acceder a esta sección', 'error')
+            return redirect(url_for('dashboard'))
+        
+        return f(*args, **kwargs)
+    return funcion_decorada
+
+
 # ==================== UTILIDADES ====================
 
 def allowed_file(filename):
     """Verificar si el archivo tiene una extensión permitida"""
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
+
+
+def validar_tamano_archivo(archivo):
+    """Validar que el archivo no exceda el tamaño máximo"""
+    archivo.seek(0, os.SEEK_END)
+    size = archivo.tell()
+    archivo.seek(0)
+    return size <= app.config['MAX_CONTENT_LENGTH']
 
 
 def generar_numero_seguimiento():
@@ -177,11 +255,9 @@ def dashboard():
 
 @app.route('/usuarios')
 @login_required
+@administrador_requerido
 def usuarios():
     """CU-04: Listar Usuarios"""
-    if current_user.rol != 'Administrador':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     # Filtros
     busqueda = request.args.get('busqueda', '')
@@ -204,11 +280,9 @@ def usuarios():
 
 @app.route('/usuarios/nuevo', methods=['GET', 'POST'])
 @login_required
+@administrador_requerido
 def usuario_nuevo():
     """CU-03: Registrar Usuario"""
-    if current_user.rol != 'Administrador':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     form = UsuarioForm()
     
@@ -245,11 +319,9 @@ def usuario_nuevo():
 
 @app.route('/usuarios/<int:id>/editar', methods=['GET', 'POST'])
 @login_required
+@administrador_requerido
 def usuario_editar(id):
     """CU-05: Editar Usuario"""
-    if current_user.rol != 'Administrador':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     usuario = Usuario.query.get_or_404(id)
     form = UsuarioForm(obj=usuario)
@@ -280,11 +352,9 @@ def usuario_editar(id):
 
 @app.route('/usuarios/<int:id>/toggle')
 @login_required
+@administrador_requerido
 def usuario_toggle(id):
     """CU-06: Desactivar/Activar Usuario"""
-    if current_user.rol != 'Administrador':
-        flash('No tiene permisos para realizar esta acción', 'error')
-        return redirect(url_for('dashboard'))
     
     # No puede desactivarse a sí mismo
     if id == current_user.id:
@@ -309,11 +379,9 @@ def usuario_toggle(id):
 
 @app.route('/incapacidades/nueva', methods=['GET', 'POST'])
 @login_required
+@colaborador_requerido
 def incapacidad_nueva():
     """CU-07: Registrar Incapacidad"""
-    if current_user.rol != 'Colaborador':
-        flash('Solo los colaboradores pueden registrar incapacidades', 'error')
-        return redirect(url_for('dashboard'))
     
     form = IncapacidadForm()
     
@@ -359,25 +427,47 @@ def incapacidad_nueva():
         db.session.add(incapacidad)
         db.session.flush()  # Para obtener el ID
         
-        # Guardar documentos
+        # Guardar documentos con validación estricta
+        archivos_guardados = 0
         if form.documentos.data:
             for archivo in form.documentos.data:
-                if archivo and allowed_file(archivo.filename):
-                    filename = secure_filename(archivo.filename)
-                    # Agregar timestamp para evitar duplicados
-                    nombre_unico = f"{incapacidad.id}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
-                    ruta = os.path.join(app.config['UPLOAD_FOLDER'], nombre_unico)
-                    archivo.save(ruta)
+                if archivo and archivo.filename:
+                    # Validar extensión
+                    if not allowed_file(archivo.filename):
+                        flash(f'El archivo {archivo.filename} no tiene una extensión permitida', 'warning')
+                        continue
                     
-                    # Crear registro de documento
-                    documento = Documento(
-                        id_incapacidad=incapacidad.id,
-                        nombre_archivo=filename,
-                        tipo_archivo=filename.rsplit('.', 1)[1].lower(),
-                        ruta=ruta,
-                        tamano=os.path.getsize(ruta)
-                    )
-                    db.session.add(documento)
+                    # Validar tamaño
+                    if not validar_tamano_archivo(archivo):
+                        flash(f'El archivo {archivo.filename} excede el tamaño máximo de 5MB', 'warning')
+                        continue
+                    
+                    try:
+                        filename = secure_filename(archivo.filename)
+                        # Agregar timestamp para evitar duplicados
+                        nombre_unico = f"{incapacidad.id}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
+                        ruta = os.path.join(app.config['UPLOAD_FOLDER'], nombre_unico)
+                        archivo.save(ruta)
+                        
+                        # Crear registro de documento
+                        documento = Documento(
+                            id_incapacidad=incapacidad.id,
+                            nombre_archivo=filename,
+                            tipo_archivo=filename.rsplit('.', 1)[1].lower(),
+                            ruta=ruta,
+                            tamano=os.path.getsize(ruta)
+                        )
+                        db.session.add(documento)
+                        archivos_guardados += 1
+                    except Exception as e:
+                        flash(f'Error al guardar el archivo {archivo.filename}: {str(e)}', 'error')
+                        continue
+        
+        # Verificar que se haya guardado al menos un documento
+        if archivos_guardados == 0:
+            db.session.rollback()
+            flash('Debe adjuntar al menos un documento válido', 'error')
+            return render_template('registrar_incapacidad.html', form=form)
         
         db.session.commit()
         
@@ -389,11 +479,9 @@ def incapacidad_nueva():
 
 @app.route('/mis-incapacidades')
 @login_required
+@colaborador_requerido
 def mis_incapacidades():
     """CU-08: Consultar Mis Incapacidades"""
-    if current_user.rol != 'Colaborador':
-        flash('Solo los colaboradores pueden ver esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     # Filtros
     tipo = request.args.get('tipo', '')
@@ -416,11 +504,9 @@ def mis_incapacidades():
 
 @app.route('/gestionar-incapacidades')
 @login_required
+@rol_requerido('Gestión Humana', 'Administrador')
 def gestionar_incapacidades():
     """CU-09: Listar Todas las Incapacidades"""
-    if current_user.rol != 'Gestión Humana':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     # Filtros
     busqueda = request.args.get('busqueda', '')
@@ -477,11 +563,9 @@ def incapacidad_detalle(id):
 
 @app.route('/incapacidades/<int:id>/cambiar-estado', methods=['POST'])
 @login_required
+@gestion_humana_requerido
 def incapacidad_cambiar_estado(id):
     """CU-10: Actualizar Estado de Incapacidad"""
-    if current_user.rol != 'Gestión Humana':
-        flash('No tiene permisos para realizar esta acción', 'error')
-        return redirect(url_for('dashboard'))
     
     incapacidad = Incapacidad.query.get_or_404(id)
     form = CambiarEstadoForm()
@@ -523,36 +607,35 @@ def documento_descargar(id):
     # Validar permisos
     if current_user.rol == 'Colaborador' and incapacidad.id_colaborador != current_user.id:
         flash('No tiene permisos para descargar este documento', 'error')
-        return redirect(url_for('dashboard'))
+        abort(403)
     
     # Verificar que el archivo exista
     if not os.path.exists(documento.ruta):
         flash('El archivo no está disponible. Contacte al administrador', 'error')
         return redirect(url_for('incapacidad_detalle', id=incapacidad.id))
     
-    return send_file(documento.ruta, as_attachment=True, download_name=documento.nombre_archivo)
+    try:
+        return send_file(documento.ruta, as_attachment=True, download_name=documento.nombre_archivo)
+    except Exception as e:
+        flash(f'Error al descargar el archivo: {str(e)}', 'error')
+        return redirect(url_for('incapacidad_detalle', id=incapacidad.id))
 
 
 # ==================== REPORTES ====================
 
 @app.route('/reportes')
 @login_required
+@gestion_humana_requerido
 def reportes():
     """Página principal de reportes"""
-    if current_user.rol != 'Gestión Humana':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
-    
     return render_template('reportes.html')
 
 
 @app.route('/reportes/mensual')
 @login_required
+@gestion_humana_requerido
 def reporte_mensual():
     """CU-14: Generar Reporte Mensual"""
-    if current_user.rol != 'Gestión Humana':
-        flash('No tiene permisos para acceder a esta sección', 'error')
-        return redirect(url_for('dashboard'))
     
     mes = request.args.get('mes', datetime.now().month)
     anio = request.args.get('anio', datetime.now().year)
@@ -594,34 +677,49 @@ def reporte_mensual():
 
 @app.route('/reportes/exportar-excel')
 @login_required
+@gestion_humana_requerido
 def exportar_excel():
-    """CU-18: Exportar Reportes a Excel"""
-    if current_user.rol != 'Gestión Humana':
-        flash('No tiene permisos para realizar esta acción', 'error')
-        return redirect(url_for('dashboard'))
-    
+    """CU-18: Exportar Reportes a Excel con formato profesional"""
     # Crear libro Excel
     wb = Workbook()
     ws = wb.active
     ws.title = "Incapacidades"
     
+    # Estilo para encabezados
+    header_fill = PatternFill(start_color="2C3E50", end_color="2C3E50", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=12)
+    center_alignment = Alignment(horizontal="center", vertical="center")
+    
     # Encabezados
-    ws.append(['N° Seguimiento', 'Colaborador', 'Documento', 'Tipo', 
-               'Fecha Inicio', 'Fecha Fin', 'Días', 'Estado'])
+    headers = ['N° Seguimiento', 'Colaborador', 'Documento', 'Tipo', 
+               'Fecha Inicio', 'Fecha Fin', 'Días', 'Estado', 'Fecha Registro']
+    ws.append(headers)
+    
+    # Aplicar estilo a encabezados
+    for cell in ws[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = center_alignment
     
     # Datos
-    incapacidades = Incapacidad.query.join(Usuario).all()
+    incapacidades = Incapacidad.query.join(Usuario).order_by(Incapacidad.fecha_registro.desc()).all()
     for inc in incapacidades:
         ws.append([
             inc.numero_seguimiento,
             inc.colaborador.nombre_completo,
             inc.colaborador.documento,
             inc.tipo,
-            inc.fecha_inicio.strftime('%Y-%m-%d'),
-            inc.fecha_fin.strftime('%Y-%m-%d'),
+            inc.fecha_inicio.strftime('%d/%m/%Y'),
+            inc.fecha_fin.strftime('%d/%m/%Y'),
             inc.dias_totales,
-            inc.estado
+            inc.estado,
+            inc.fecha_registro.strftime('%d/%m/%Y %H:%M')
         ])
+    
+    # Ajustar ancho de columnas
+    column_widths = [18, 25, 15, 25, 15, 15, 10, 15, 20]
+    for i, width in enumerate(column_widths, 1):
+        ws.column_dimensions[chr(64 + i)].width = width
     
     # Guardar en memoria
     output = io.BytesIO()
@@ -632,8 +730,36 @@ def exportar_excel():
         output,
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         as_attachment=True,
-        download_name=f'reporte_incapacidades_{datetime.now().strftime("%Y%m%d")}.xlsx'
+        download_name=f'reporte_incapacidades_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
     )
+
+
+# ==================== MANEJO DE ERRORES ====================
+
+@app.errorhandler(404)
+def error_404(error):
+    """Página no encontrada"""
+    return render_template('errors/404.html'), 404
+
+
+@app.errorhandler(403)
+def error_403(error):
+    """Acceso prohibido"""
+    return render_template('errors/403.html'), 403
+
+
+@app.errorhandler(500)
+def error_500(error):
+    """Error interno del servidor"""
+    db.session.rollback()
+    return render_template('errors/500.html'), 500
+
+
+@app.errorhandler(413)
+def error_413(error):
+    """Archivo demasiado grande"""
+    flash('El archivo excede el tamaño máximo permitido de 5MB', 'error')
+    return redirect(request.referrer or url_for('dashboard'))
 
 
 # ==================== INICIALIZACIÓN ====================

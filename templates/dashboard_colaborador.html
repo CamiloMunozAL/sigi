@@ -1,68 +1,71 @@
 <!-- ============================================ -->
 <!-- templates/dashboard_colaborador.html -->
 <!-- ============================================ -->
-{% extends "base.html" %}
-{% block title %}Dashboard - Colaborador{% endblock %}
+{% extends "base.html" %} {% block title %}Dashboard - Colaborador{% endblock %}
 {% block content %}
 <h1>Bienvenido, {{ current_user.nombre_completo }}</h1>
 
 <div class="dashboard-cards">
-    <div class="card">
-        <h3>Incapacidades Registradas</h3>
-        <p class="card-number">{{ incapacidades|length }}</p>
-    </div>
-    <div class="card warning">
-        <h3>Pendientes de Revisión</h3>
-        <p class="card-number">{{ pendientes }}</p>
-    </div>
+  <div class="card">
+    <h3>Incapacidades Registradas</h3>
+    <p class="card-number">{{ incapacidades|length }}</p>
+  </div>
+  <div class="card warning">
+    <h3>Pendientes de Revisión</h3>
+    <p class="card-number">{{ pendientes }}</p>
+  </div>
 </div>
 
 <div class="action-buttons">
-    <a href="{{ url_for('incapacidad_nueva') }}" class="btn btn-primary">Registrar Nueva Incapacidad</a>
-    <a href="{{ url_for('mis_incapacidades') }}" class="btn btn-secondary">Ver Todas Mis Incapacidades</a>
+  <a href="{{ url_for('incapacidad_nueva') }}" class="btn btn-primary"
+    >Registrar Nueva Incapacidad</a
+  >
+  <a href="{{ url_for('mis_incapacidades') }}" class="btn btn-secondary"
+    >Ver Todas Mis Incapacidades</a
+  >
 </div>
 
 <h2>Mis Últimas Incapacidades</h2>
 <table class="table">
-    <thead>
-        <tr>
-            <th>N° Seguimiento</th>
-            <th>Tipo</th>
-            <th>Fecha Inicio</th>
-            <th>Fecha Fin</th>
-            <th>Días</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for inc in incapacidades %}
-        <tr>
-            <td>{{ inc.numero_seguimiento }}</td>
-            <td>{{ inc.tipo }}</td>
-            <td>{{ inc.fecha_inicio }}</td>
-            <td>{{ inc.fecha_fin }}</td>
-            <td>{{ inc.dias_totales }}</td>
-            <td><span class="badge badge-{{ inc.estado|lower|replace(' ', '-') }}">{{ inc.estado }}</span></td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
-<div class="form-actions">
-    <a href="{{ url_for('reportes') }}" class="btn btn-secondary">Volver a Reportes</a>
-    <a href="{{ url_for('exportar_excel') }}" class="btn btn-success">Exportar a Excel</a>
-</div>
-{% endblock %}-{{ inc.estado|lower|replace(' ', '-') }}">{{ inc.estado }}</span></td>
-            <td>
-                <a href="{{ url_for('incapacidad_detalle', id=inc.id) }}" class="btn btn-sm">Ver Detalles</a>
-            </td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="7" class="text-center">No tienes incapacidades registradas</td>
-        </tr>
-        {% endfor %}
-    </tbody>
+  <thead>
+    <tr>
+      <th>N° Seguimiento</th>
+      <th>Tipo</th>
+      <th>Fecha Inicio</th>
+      <th>Fecha Fin</th>
+      <th>Días</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for inc in incapacidades %}
+    <tr>
+      <td>{{ inc.numero_seguimiento }}</td>
+      <td>{{ inc.tipo }}</td>
+      <td>{{ inc.fecha_inicio.strftime('%d/%m/%Y') }}</td>
+      <td>{{ inc.fecha_fin.strftime('%d/%m/%Y') }}</td>
+      <td>{{ inc.dias_totales }}</td>
+      <td>
+        <span class="badge badge-{{ inc.estado|lower|replace(' ', '-') }}"
+          >{{ inc.estado }}</span
+        >
+      </td>
+      <td>
+        <a
+          href="{{ url_for('incapacidad_detalle', id=inc.id) }}"
+          class="btn btn-sm btn-primary"
+          >Ver Detalles</a
+        >
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="7" class="text-center">
+        No tienes incapacidades registradas
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
 </table>
 {% endblock %}
