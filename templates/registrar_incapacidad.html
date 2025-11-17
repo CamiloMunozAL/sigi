@@ -1,0 +1,40 @@
+<!-- ============================================ -->
+<!-- templates/registrar_incapacidad.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Registrar Incapacidad{% endblock %}
+{% block content %}
+<h1>Registrar Nueva Incapacidad</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-group">
+        <label>Tipo de Incapacidad</label>
+        {{ form.tipo(class="form-control") }}
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>Fecha de Inicio</label>
+            {{ form.fecha_inicio(class="form-control", type="date") }}
+        </div>
+        
+        <div class="form-group">
+            <label>Fecha de Fin</label>
+            {{ form.fecha_fin(class="form-control", type="date") }}
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>Documentos de Soporte (PDF, JPG, PNG - Máx 5MB)</label>
+        {{ form.documentos(class="form-control", multiple=True) }}
+        <small>Puede seleccionar múltiples archivos</small>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Registrar Incapacidad</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

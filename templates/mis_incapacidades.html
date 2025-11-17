@@ -1,0 +1,67 @@
+<!-- ============================================ -->
+<!-- templates/mis_incapacidades.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Mis Incapacidades{% endblock %}
+{% block content %}
+<h1>Mis Incapacidades</h1>
+
+<div class="filters">
+    <form method="GET" class="filter-form">
+        <select name="tipo" onchange="this.form.submit()">
+            <option value="">Todos los tipos</option>
+            <option value="Enfermedad General" {% if tipo_filtro == 'Enfermedad General' %}selected{% endif %}>Enfermedad General</option>
+            <option value="Accidente Laboral" {% if tipo_filtro == 'Accidente Laboral' %}selected{% endif %}>Accidente Laboral</option>
+            <option value="Accidente de Tránsito" {% if tipo_filtro == 'Accidente de Tránsito' %}selected{% endif %}>Accidente de Tránsito</option>
+            <option value="Licencia Maternidad" {% if tipo_filtro == 'Licencia Maternidad' %}selected{% endif %}>Licencia Maternidad</option>
+            <option value="Licencia Paternidad" {% if tipo_filtro == 'Licencia Paternidad' %}selected{% endif %}>Licencia Paternidad</option>
+        </select>
+        
+        <select name="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente" {% if estado_filtro == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+            <option value="En Revisión" {% if estado_filtro == 'En Revisión' %}selected{% endif %}>En Revisión</option>
+            <option value="Aceptada" {% if estado_filtro == 'Aceptada' %}selected{% endif %}>Aceptada</option>
+            <option value="Rechazada" {% if estado_filtro == 'Rechazada' %}selected{% endif %}>Rechazada</option>
+            <option value="Pagada" {% if estado_filtro == 'Pagada' %}selected{% endif %}>Pagada</option>
+        </select>
+        
+        {% if tipo_filtro or estado_filtro %}
+        <a href="{{ url_for('mis_incapacidades') }}" class="btn btn-sm">Limpiar Filtros</a>
+        {% endif %}
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>N° Seguimiento</th>
+            <th>Tipo</th>
+            <th>Fecha Inicio</th>
+            <th>Fecha Fin</th>
+            <th>Días</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inc in incapacidades %}
+        <tr>
+            <td>{{ inc.numero_seguimiento }}</td>
+            <td>{{ inc.tipo }}</td>
+            <td>{{ inc.fecha_inicio }}</td>
+            <td>{{ inc.fecha_fin }}</td>
+            <td>{{ inc.dias_totales }}</td>
+            <td><span class="badge badge-{{ inc.estado|lower|replace(' ', '-') }}">{{ inc.estado }}</span></td>
+            <td>
+                <a href="{{ url_for('incapacidad_detalle', id=inc.id) }}" class="btn btn-sm">Ver Detalles</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No se encontraron incapacidades</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

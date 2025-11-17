@@ -1,0 +1,60 @@
+<!-- ============================================ -->
+<!-- templates/usuarios.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Gestión de Usuarios{% endblock %}
+{% block content %}
+<h1>Gestión de Usuarios</h1>
+
+<div class="action-buttons">
+    <a href="{{ url_for('usuario_nuevo') }}" class="btn btn-success">Nuevo Usuario</a>
+</div>
+
+<div class="filters">
+    <form method="GET" class="filter-form">
+        <input type="text" name="busqueda" placeholder="Buscar por nombre o documento" value="{{ busqueda }}" class="form-control">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if busqueda %}
+        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Limpiar</a>
+        {% endif %}
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre Completo</th>
+            <th>Documento</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario in usuarios %}
+        <tr>
+            <td>{{ usuario.nombre_completo }}</td>
+            <td>{{ usuario.documento }}</td>
+            <td>{{ usuario.email }}</td>
+            <td>{{ usuario.rol }}</td>
+            <td><span class="badge badge-{{ usuario.estado|lower }}">{{ usuario.estado }}</span></td>
+            <td>
+                <a href="{{ url_for('usuario_editar', id=usuario.id) }}" class="btn btn-sm">Editar</a>
+                {% if usuario.id != current_user.id %}
+                <a href="{{ url_for('usuario_toggle', id=usuario.id) }}" 
+                   class="btn btn-sm {% if usuario.estado == 'Activo' %}btn-danger{% else %}btn-success{% endif %}"
+                   onclick="return confirm('¿Está seguro?')">
+                    {% if usuario.estado == 'Activo' %}Desactivar{% else %}Activar{% endif %}
+                </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No hay usuarios registrados</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,121 @@
+<!-- ============================================ -->
+<!-- templates/detalle_incapacidad.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Detalle Incapacidad{% endblock %}
+{% block content %}
+<h1>Detalle de Incapacidad</h1>
+
+<div class="detalle-container">
+    <div class="info-section">
+        <h2>Información General</h2>
+        <p><strong>N° Seguimiento:</strong> {{ incapacidad.numero_seguimiento }}</p>
+        <p><strong>Estado:</strong> <span class="badge badge-{{ incapacidad.estado|lower|replace(' ', '-') }}">{{ incapacidad.estado }}</span></p>
+        <p><strong>Fecha de Registro:</strong> {{ incapacidad.fecha_registro.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+    
+    <div class="info-section">
+        <h2>Datos del Colaborador</h2>
+        <p><strong>Nombre:</strong> {{ incapacidad.colaborador.nombre_completo }}</p>
+        <p><strong>Documento:</strong> {{ incapacidad.colaborador.documento }}</p>
+        <p><strong>Email:</strong> {{ incapacidad.colaborador.email }}</p>
+    </div>
+    
+    <div class="info-section">
+        <h2>Datos de la Incapacidad</h2>
+        <p><strong>Tipo:</strong> {{ incapacidad.tipo }}</p>
+        <p><strong>Fecha Inicio:</strong> {{ incapacidad.fecha_inicio }}</p>
+        <p><strong>Fecha Fin:</strong> {{ incapacidad.fecha_fin }}</p>
+        <p><strong>Días Totales:</strong> {{ incapacidad.dias_totales }}</p>
+    </div>
+    
+    <div class="info-section">
+        <h2>Documentos Adjuntos</h2>
+        {% if documentos %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Tamaño</th>
+                    <th>Fecha Carga</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documentos %}
+                <tr>
+                    <td>{{ doc.nombre_archivo }}</td>
+                    <td>{{ doc.tipo_archivo|upper }}</td>
+                    <td>{{ (doc.tamano / 1024)|round(2) }} KB</td>
+                    <td>{{ doc.fecha_carga.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('documento_descargar', id=doc.id) }}" class="btn btn-sm">Descargar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No hay documentos adjuntos</p>
+        {% endif %}
+    </div>
+    
+    {% if current_user.rol == 'Gestión Humana' %}
+    <div class="info-section">
+        <h2>Cambiar Estado</h2>
+        <form method="POST" action="{{ url_for('incapacidad_cambiar_estado', id=incapacidad.id) }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                <label>Nuevo Estado</label>
+                {{ form.estado(class="form-control") }}
+            </div>
+            
+            <div class="form-group">
+                <label>Observaciones</label>
+                {{ form.observaciones(class="form-control", rows=3, placeholder="Obligatorio si rechaza la incapacidad") }}
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Actualizar Estado</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <div class="info-section">
+        <h2>Historial de Cambios</h2>
+        {% if historial %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fecha/Hora</th>
+                    <th>Usuario</th>
+                    <th>Campo</th>
+                    <th>Valor Anterior</th>
+                    <th>Valor Nuevo</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cambio in historial %}
+                <tr>
+                    <td>{{ cambio.fecha_cambio.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ cambio.usuario.nombre_completo }}</td>
+                    <td>{{ cambio.campo_modificado }}</td>
+                    <td>{{ cambio.valor_anterior or '-' }}</td>
+                    <td>{{ cambio.valor_nuevo }}</td>
+                    <td>{{ cambio.observaciones or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No hay cambios registrados</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="form-actions">
+    <a href="javascript:history.back()" class="btn btn-secondary">Volver</a>
+</div>
+{% endblock %}

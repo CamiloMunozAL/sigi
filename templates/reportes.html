@@ -1,0 +1,35 @@
+<!-- ============================================ -->
+<!-- templates/reportes.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<h1>Reportes y Estadísticas</h1>
+
+<div class="reportes-grid">
+    <div class="reporte-card">
+        <h3>Reporte Mensual</h3>
+        <p>Genera un reporte consolidado de incapacidades de un mes específico</p>
+        <form method="GET" action="{{ url_for('reporte_mensual') }}">
+            <select name="mes" class="form-control">
+                {% for i in range(1, 13) %}
+                <option value="{{ i }}">{{ ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                             'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][i-1] }}</option>
+                {% endfor %}
+            </select>
+            <select name="anio" class="form-control">
+                {% for i in range(2020, 2026) %}
+                <option value="{{ i }}" {% if i == 2025 %}selected{% endif %}>{{ i }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Generar</button>
+        </form>
+    </div>
+    
+    <div class="reporte-card">
+        <h3>Exportar a Excel</h3>
+        <p>Descarga todas las incapacidades en formato Excel</p>
+        <a href="{{ url_for('exportar_excel') }}" class="btn btn-success">Descargar Excel</a>
+    </div>
+</div>
+{% endblock %}

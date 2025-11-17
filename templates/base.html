@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SIGI - Sistema de Gestión de Incapacidades{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>SIGI</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                
+                {% if current_user.rol == 'Colaborador' %}
+                <li><a href="{{ url_for('incapacidad_nueva') }}">Nueva Incapacidad</a></li>
+                <li><a href="{{ url_for('mis_incapacidades') }}">Mis Incapacidades</a></li>
+                {% endif %}
+                
+                {% if current_user.rol == 'Gestión Humana' %}
+                <li><a href="{{ url_for('gestionar_incapacidades') }}">Gestionar Incapacidades</a></li>
+                <li><a href="{{ url_for('reportes') }}">Reportes</a></li>
+                {% endif %}
+                
+                {% if current_user.rol == 'Administrador' %}
+                <li><a href="{{ url_for('usuarios') }}">Gestión de Usuarios</a></li>
+                <li><a href="{{ url_for('gestionar_incapacidades') }}">Todas las Incapacidades</a></li>
+                {% endif %}
+            </ul>
+            <div class="nav-user">
+                <span>{{ current_user.nombre_completo }} ({{ current_user.rol }})</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <button onclick="this.parentElement.remove()" class="alert-close">&times;</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

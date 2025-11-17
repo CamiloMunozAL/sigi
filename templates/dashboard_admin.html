@@ -1,0 +1,54 @@
+<!-- ============================================ -->
+<!-- templates/dashboard_admin.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Dashboard - Administrador{% endblock %}
+{% block content %}
+<h1>Dashboard - Administrador</h1>
+
+<div class="dashboard-cards">
+    <div class="card info">
+        <h3>Total Usuarios</h3>
+        <p class="card-number">{{ total_usuarios }}</p>
+    </div>
+    <div class="card success">
+        <h3>Usuarios Activos</h3>
+        <p class="card-number">{{ usuarios_activos }}</p>
+    </div>
+    <div class="card warning">
+        <h3>Total Incapacidades</h3>
+        <p class="card-number">{{ total_incapacidades }}</p>
+    </div>
+</div>
+
+<div class="action-buttons">
+    <a href="{{ url_for('usuarios') }}" class="btn btn-primary">Gestionar Usuarios</a>
+    <a href="{{ url_for('usuario_nuevo') }}" class="btn btn-success">Crear Nuevo Usuario</a>
+</div>
+
+<h2>Usuarios Recientemente Creados</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Documento</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Fecha Creación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario in usuarios_recientes %}
+        <tr>
+            <td>{{ usuario.nombre_completo }}</td>
+            <td>{{ usuario.documento }}</td>
+            <td>{{ usuario.email }}</td>
+            <td>{{ usuario.rol }}</td>
+            <td><span class="badge badge-{{ usuario.estado|lower }}">{{ usuario.estado }}</span></td>
+            <td>{{ usuario.fecha_creacion.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

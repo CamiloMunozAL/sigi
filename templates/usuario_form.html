@@ -1,0 +1,46 @@
+<!-- ============================================ -->
+<!-- templates/usuario_form.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>Nombre</label>
+            {{ form.nombre(class="form-control") }}
+        </div>
+        
+        <div class="form-group">
+            <label>Apellido</label>
+            {{ form.apellido(class="form-control") }}
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>Documento</label>
+            {{ form.documento(class="form-control", readonly=usuario is defined) }}
+        </div>
+        
+        <div class="form-group">
+            <label>Email</label>
+            {{ form.email(class="form-control") }}
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>Rol</label>
+        {{ form.rol(class="form-control") }}
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

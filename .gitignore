@@ -1,0 +1,97 @@
+# -----------------------------------------
+# PYTHON
+# -----------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+
+# Entornos virtuales
+venv/
+env/
+.venv/
+ENV/
+
+# Archivos de configuración locales
+instance/
+*.env
+.env.*
+config.ini
+*.cfg
+settings.json
+
+# -----------------------------------------
+# FLASK
+# -----------------------------------------
+# Archivos generados por flask
+*.log
+*.db
+
+# Carpetas de sesión y caché
+flask_session/
+.cache/
+
+# -----------------------------------------
+# BASES DE DATOS
+# -----------------------------------------
+# SQLite local
+*.sqlite
+*.sqlite3
+
+# Migraciones (si usas Flask-Migrate, opcional)
+migrations/
+
+# -----------------------------------------
+# ARCHIVOS SUBIDOS (SIGI)
+# -----------------------------------------
+static/uploads/
+uploads/
+
+# -----------------------------------------
+# FRONTEND / HTML COMPILADO
+# -----------------------------------------
+*.min.js
+*.map
+
+# -----------------------------------------
+# EDITORES
+# -----------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# PyCharm / JetBrains
+*.idea/
+*.ipr
+*.iws
+*.iml
+
+# -----------------------------------------
+# SISTEMA OPERATIVO
+# -----------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Linux
+*~
+
+# -----------------------------------------
+# COMPRIMIDOS / TEMPORALES
+# -----------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+tmp/
+temp/

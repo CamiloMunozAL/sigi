@@ -1,0 +1,58 @@
+<!-- ============================================ -->
+<!-- templates/dashboard_gestion.html -->
+<!-- ============================================ -->
+{% extends "base.html" %}
+{% block title %}Dashboard - Gestión Humana{% endblock %}
+{% block content %}
+<h1>Dashboard - Gestión Humana</h1>
+
+<div class="dashboard-cards">
+    <div class="card danger">
+        <h3>Pendientes de Revisión</h3>
+        <p class="card-number">{{ pendientes }}</p>
+    </div>
+    <div class="card info">
+        <h3>Incapacidades del Mes</h3>
+        <p class="card-number">{{ mes_actual }}</p>
+    </div>
+    <div class="card success">
+        <h3>Días Totales del Mes</h3>
+        <p class="card-number">{{ dias_mes }}</p>
+    </div>
+</div>
+
+<div class="action-buttons">
+    <a href="{{ url_for('gestionar_incapacidades') }}" class="btn btn-primary">Gestionar Incapacidades</a>
+    <a href="{{ url_for('reportes') }}" class="btn btn-secondary">Generar Reportes</a>
+</div>
+
+<h2>Últimas Incapacidades Registradas</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>N° Seguimiento</th>
+            <th>Colaborador</th>
+            <th>Tipo</th>
+            <th>Fecha Inicio</th>
+            <th>Días</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inc in ultimas %}
+        <tr>
+            <td>{{ inc.numero_seguimiento }}</td>
+            <td>{{ inc.colaborador.nombre_completo }}</td>
+            <td>{{ inc.tipo }}</td>
+            <td>{{ inc.fecha_inicio }}</td>
+            <td>{{ inc.dias_totales }}</td>
+            <td><span class="badge badge-{{ inc.estado|lower|replace(' ', '-') }}">{{ inc.estado }}</span></td>
+            <td>
+                <a href="{{ url_for('incapacidad_detalle', id=inc.id) }}" class="btn btn-sm">Ver Detalles</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
