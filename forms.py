@@ -43,6 +43,14 @@ class UsuarioForm(FlaskForm):
         ('Gestión Humana', 'Gestión Humana'),
         ('Administrador', 'Administrador')
     ], validators=[DataRequired(message='Debe seleccionar un rol')])
+    
+    # Campos de contraseña (solo para crear usuario nuevo)
+    password = PasswordField('Contraseña', validators=[
+        Length(min=6, message='La contraseña debe tener al menos 6 caracteres')
+    ])
+    confirm_password = PasswordField('Confirmar Contraseña', validators=[
+        EqualTo('password', message='Las contraseñas deben coincidir')
+    ])
 
 
 class IncapacidadForm(FlaskForm):
@@ -98,3 +106,15 @@ class CambiarEstadoForm(FlaskForm):
         """Validar que las observaciones sean obligatorias si el estado es Rechazada"""
         if self.estado.data == 'Rechazada' and not field.data:
             raise ValidationError('Las observaciones son obligatorias al rechazar una incapacidad')
+
+
+class CambiarPasswordForm(FlaskForm):
+    """Formulario para cambiar contraseña de usuario"""
+    nueva_password = PasswordField('Nueva Contraseña', validators=[
+        DataRequired(message='La contraseña es obligatoria'),
+        Length(min=6, message='La contraseña debe tener al menos 6 caracteres')
+    ])
+    confirmar_password = PasswordField('Confirmar Contraseña', validators=[
+        DataRequired(message='Debe confirmar la contraseña'),
+        EqualTo('nueva_password', message='Las contraseñas deben coincidir')
+    ])

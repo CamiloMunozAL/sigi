@@ -13,7 +13,7 @@ import io
 
 from config import Config
 from models import db, Usuario, Incapacidad, Documento, HistorialCambio
-from forms import LoginForm, UsuarioForm, IncapacidadForm, CambiarEstadoForm
+from forms import LoginForm, UsuarioForm, IncapacidadForm, CambiarEstadoForm, CambiarPasswordForm
 
 # Crear aplicación Flask
 app = Flask(__name__)
@@ -297,6 +297,11 @@ def usuario_nuevo():
             flash('Ya existe un usuario con este email', 'error')
             return render_template('usuario_form.html', form=form, titulo='Nuevo Usuario')
         
+        # Validar contraseña
+        if not form.password.data:
+            flash('Debe ingresar una contraseña para el nuevo usuario', 'error')
+            return render_template('usuario_form.html', form=form, titulo='Nuevo Usuario')
+        
         # Crear usuario
         usuario = Usuario(
             nombre=form.nombre.data,
@@ -306,12 +311,12 @@ def usuario_nuevo():
             rol=form.rol.data,
             estado='Activo'
         )
-        usuario.set_password('temp123')  # Contraseña inicial
+        usuario.set_password(form.password.data)  # Contraseña asignada por el admin
         
         db.session.add(usuario)
         db.session.commit()
         
-        flash(f'Usuario creado exitosamente. Contraseña inicial: temp123', 'success')
+        flash(f'Usuario creado exitosamente.', 'success')
         return redirect(url_for('usuarios'))
     
     return render_template('usuario_form.html', form=form, titulo='Nuevo Usuario')
@@ -373,6 +378,50 @@ def usuario_toggle(id):
     
     db.session.commit()
     return redirect(url_for('usuarios'))
+
+
+@app.route('/usuarios/<int:id>/eliminar', methods=['POST'])
+@login_required
+@administrador_requerido
+def usuario_eliminar(id):
+    """Eliminar Usuario"""
+    
+    # No puede eliminarse a sí mismo
+    if id == current_user.id:
+        flash('No puede eliminar su propia cuenta', 'error')
+        return redirect(url_for('usuarios'))
+    
+    usuario = Usuario.query.get_or_404(id)
+    
+    # Verificar si tiene incapacidades registradas
+    if usuario.incapacidades.count() > 0:
+        flash(f'No se puede eliminar el usuario {usuario.nombre_completo} porque tiene incapacidades registradas', 'error')
+        return redirect(url_for('usuarios'))
+    
+    nombre_completo = usuario.nombre_completo
+    db.session.delete(usuario)
+    db.session.commit()
+    
+    flash(f'Usuario {nombre_completo} eliminado exitosamente', 'success')
+    return redirect(url_for('usuarios'))
+
+
+@app.route('/usuarios/<int:id>/cambiar-password', methods=['GET', 'POST'])
+@login_required
+@administrador_requerido
+def usuario_cambiar_password(id):
+    """Cambiar Contraseña de Usuario"""
+    
+    usuario = Usuario.query.get_or_404(id)
+    form = CambiarPasswordForm()
+    
+    if form.validate_on_submit():
+        usuario.set_password(form.nueva_password.data)
+        db.session.commit()
+        flash(f'Contraseña de {usuario.nombre_completo} actualizada exitosamente', 'success')
+        return redirect(url_for('usuarios'))
+    
+    return render_template('cambiar_password.html', form=form, usuario=usuario)
 
 
 # ==================== GESTIÓN DE INCAPACIDADES ====================

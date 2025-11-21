@@ -60,9 +60,26 @@ content %}
     </div>
 
     {% if not usuario %}
-    <div class="alert alert-info">
-      <strong>Nota:</strong> La contraseña inicial será <code>temp123</code>. El
-      usuario deberá cambiarla en su primer acceso.
+    <div class="form-row">
+      <div class="form-group">
+        <label>Contraseña *</label>
+        {{ form.password(class="form-control", type="password",
+        placeholder="Mínimo 6 caracteres") }}
+        <small>Asigna una contraseña para el nuevo usuario</small>
+        {% if form.password.errors %} {% for error in form.password.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Confirmar Contraseña *</label>
+        {{ form.confirm_password(class="form-control", type="password",
+        placeholder="Repite la contraseña") }} {% if
+        form.confirm_password.errors %} {% for error in
+        form.confirm_password.errors %}
+        <div class="error">{{ error }}</div>
+        {% endfor %} {% endif %}
+      </div>
     </div>
     {% endif %}
 
